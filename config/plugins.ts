@@ -23,23 +23,44 @@ const deniedTypes = [
   'application/x-mach-binary',
 ];
 
-const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
-  'users-permissions': {
-    config: {
-      jwtManagement: 'refresh',
-      sessions: {
-        httpOnly: true,
+const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => {
+  const uploadConfig: Record<string, unknown> = {
+    sizeLimit: env.int('UPLOAD_SIZE_LIMIT_MB', 10) * 1024 * 1024,
+    security: {
+      allowedTypes: allowedMediaTypes,
+      deniedTypes,
+    },
+  };
+
+  // En local, sin CLOUDINARY_NAME, se sigue usando el provider local (./public/uploads).
+  // En Render hay que definir las tres variables: el disco del servicio se borra en cada deploy.
+  if (env('CLOUDINARY_NAME')) {
+    uploadConfig.provider = 'cloudinary';
+    uploadConfig.providerOptions = {
+      cloud_name: env('CLOUDINARY_NAME'),
+      api_key: env('CLOUDINARY_KEY'),
+      api_secret: env('CLOUDINARY_SECRET'),
+    };
+    uploadConfig.actionOptions = {
+      upload: { folder: env('CLOUDINARY_FOLDER', 'fer') },
+      uploadStream: { folder: env('CLOUDINARY_FOLDER', 'fer') },
+      delete: {},
+    };
+  }
+
+  return {
+    'users-permissions': {
+      config: {
+        jwtManagement: 'refresh',
+        sessions: {
+          httpOnly: true,
+        },
       },
     },
-  },
-  upload: {
-    config: {
-      security: {
-        allowedTypes: allowedMediaTypes,
-        deniedTypes,
-      },
+    upload: {
+      config: uploadConfig,
     },
-  },
-});
+  };
+};
 
 export default config;
