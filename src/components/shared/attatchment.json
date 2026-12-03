@@ -27,9 +27,7 @@
       "multiple": false,
       "allowedTypes": [
         "images",
-        "files",
-        "videos",
-        "audios"
+        "files"
       ]
     },
     "media": {
@@ -38,8 +36,8 @@
       "allowedTypes": [
         "images",
         "files",
-        "videos",
-        "audios"
+        "audios",
+        "videos"
       ]
     },
     "url": {

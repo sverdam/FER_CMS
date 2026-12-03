@@ -8,10 +8,10 @@ export interface SharedAttatchment extends Struct.ComponentSchema {
   attributes: {
     description: Schema.Attribute.Text;
     media: Schema.Attribute.Media<
-      'images' | 'files' | 'videos' | 'audios',
+      'images' | 'files' | 'audios' | 'videos',
       true
     >;
-    thumbnail: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
+    thumbnail: Schema.Attribute.Media<'images' | 'files'>;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     type: Schema.Attribute.Enumeration<['image', 'video', 'link', 'file']> &
       Schema.Attribute.Required;
