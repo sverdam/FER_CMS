@@ -25,7 +25,7 @@ export default {
                         await getMessaging().send({
                             topic: 'posts',
                             notification: {
-                                title: 'Nueva publicaci?n',
+                                title: 'Nueva publicación',
                                 body: post.title ?? '',
                             },
                             apns: {
