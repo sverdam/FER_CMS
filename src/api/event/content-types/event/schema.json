@@ -12,32 +12,41 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "description": {
-      "type": "text"
+      "type": "text",
+      "required": true
     },
     "location": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "address": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "cost": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "registerLink": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "dateTime": {
-      "type": "datetime"
+      "type": "datetime",
+      "required": true
     },
     "endDateTime": {
-      "type": "datetime"
+      "type": "datetime",
+      "required": true
     },
     "photo": {
       "type": "media",
       "multiple": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",
@@ -49,16 +58,19 @@
       "type": "relation",
       "relation": "manyToMany",
       "target": "api::audience.audience",
+      "required": true,
       "inversedBy": "events"
     },
     "levels": {
       "type": "relation",
       "relation": "manyToMany",
       "target": "api::level.level",
+      "required": true,
       "inversedBy": "events"
     },
     "likes": {
-      "type": "integer"
+      "type": "integer",
+      "required": true
     }
   }
 }

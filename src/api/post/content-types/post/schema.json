@@ -12,17 +12,21 @@
   "pluginOptions": {},
   "attributes": {
     "title": {
-      "type": "string"
+      "type": "string",
+      "required": true
     },
     "description": {
-      "type": "text"
+      "type": "text",
+      "required": true
     },
     "body": {
-      "type": "text"
+      "type": "text",
+      "required": true
     },
     "thumbnail": {
       "type": "media",
       "multiple": false,
+      "required": true,
       "allowedTypes": [
         "images",
         "files",
@@ -33,18 +37,21 @@
     "attachments": {
       "type": "component",
       "component": "shared.attatchment",
-      "repeatable": true
+      "repeatable": true,
+      "required": false
     },
     "audiences": {
       "type": "relation",
       "relation": "manyToMany",
       "target": "api::audience.audience",
+      "required": true,
       "inversedBy": "posts"
     },
     "levels": {
       "type": "relation",
       "relation": "manyToMany",
       "target": "api::level.level",
+      "required": true,
       "inversedBy": "posts"
     }
   }

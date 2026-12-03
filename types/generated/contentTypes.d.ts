@@ -485,28 +485,31 @@ export interface ApiEventEvent extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    address: Schema.Attribute.String;
+    address: Schema.Attribute.String & Schema.Attribute.Required;
     audiences: Schema.Attribute.Relation<
       'manyToMany',
       'api::audience.audience'
-    >;
-    cost: Schema.Attribute.String;
+    > &
+      Schema.Attribute.Required;
+    cost: Schema.Attribute.String & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    dateTime: Schema.Attribute.DateTime;
-    description: Schema.Attribute.Text;
-    endDateTime: Schema.Attribute.DateTime;
-    levels: Schema.Attribute.Relation<'manyToMany', 'api::level.level'>;
-    likes: Schema.Attribute.Integer;
+    dateTime: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    description: Schema.Attribute.Text & Schema.Attribute.Required;
+    endDateTime: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    levels: Schema.Attribute.Relation<'manyToMany', 'api::level.level'> &
+      Schema.Attribute.Required;
+    likes: Schema.Attribute.Integer & Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::event.event'> &
       Schema.Attribute.Private;
-    location: Schema.Attribute.String;
-    photo: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
+    location: Schema.Attribute.String & Schema.Attribute.Required;
+    photo: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'> &
+      Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
-    registerLink: Schema.Attribute.String;
-    title: Schema.Attribute.String;
+    registerLink: Schema.Attribute.String & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -556,19 +559,24 @@ export interface ApiPostPost extends Struct.CollectionTypeSchema {
     audiences: Schema.Attribute.Relation<
       'manyToMany',
       'api::audience.audience'
-    >;
-    body: Schema.Attribute.Text;
+    > &
+      Schema.Attribute.Required;
+    body: Schema.Attribute.Text & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.Text;
-    levels: Schema.Attribute.Relation<'manyToMany', 'api::level.level'>;
+    description: Schema.Attribute.Text & Schema.Attribute.Required;
+    levels: Schema.Attribute.Relation<'manyToMany', 'api::level.level'> &
+      Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::post.post'> &
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
-    thumbnail: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
-    title: Schema.Attribute.String;
+    thumbnail: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios'
+    > &
+      Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
