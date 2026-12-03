@@ -59,8 +59,92 @@ const notifyPost = async (strapi: Core.Strapi, post: any) => {
     }
 };
 
+const LIKE_PUBLIC_ACTIONS = ['api::like.like.count', 'api::like.like.like', 'api::like.like.unlike'];
+
+const grantPublicPermissions = async (strapi: Core.Strapi, actions: string[]) => {
+    const publicRole = await strapi.db
+        .query('plugin::users-permissions.role')
+        .findOne({ where: { type: 'public' } });
+    if (!publicRole) {
+        strapi.log.warn('Rol Public no encontrado: no se dieron permisos de likes');
+        return;
+    }
+
+    for (const action of actions) {
+        const exists = await strapi.db
+            .query('plugin::users-permissions.permission')
+            .findOne({ where: { action, role: publicRole.id } });
+        if (!exists) {
+            await strapi.db
+                .query('plugin::users-permissions.permission')
+                .create({ data: { action, role: publicRole.id } });
+            strapi.log.info(`Permiso publico agregado: ${action}`);
+        }
+    }
+};
+
+const ensureLikeIndex = async (strapi: Core.Strapi) => {
+    try {
+        await strapi.db.connection.raw(
+            'CREATE UNIQUE INDEX IF NOT EXISTS likes_target_device_unique ON likes (target_type, target_id, device_id)'
+        );
+    } catch (err: any) {
+        strapi.log.error(`No se pudo crear el indice unico de likes: ${err.message}`);
+    }
+};
+
+const LIKE_COUNTED_UIDS: string[] = ['api::post.post', 'api::event.event'];
+
+const protectLikesField = (strapi: Core.Strapi) => {
+    strapi.documents.use(async (context, next) => {
+        const params: any = context.params;
+        if (LIKE_COUNTED_UIDS.includes(context.uid) && params?.data && 'likes' in params.data) {
+            const { likes, ...data } = params.data;
+            params.data = data;
+        }
+        return next();
+    });
+};
+
+const setupLikesField = async (strapi: Core.Strapi) => {
+    const likeService: any = strapi.service('api::like.like');
+    const contentTypes: any = strapi.plugin('content-manager').service('content-types');
+
+    for (const [type, uid] of [['post', 'api::post.post'], ['event', 'api::event.event']] as const) {
+        try {
+            await likeService.syncLikesField(type);
+        } catch (err: any) {
+            strapi.log.error(`No se pudieron recalcular los likes de ${type}: ${err.message}`);
+        }
+
+        try {
+            const contentType = strapi.contentType(uid);
+            const config = await contentTypes.findConfiguration(contentType);
+            const edit = config?.metadatas?.likes?.edit;
+            if (!edit || edit.editable === false) continue;
+
+            config.metadatas.likes.edit = {
+                ...edit,
+                label: 'Likes',
+                description: 'Se actualiza solo con los likes de la app',
+                editable: false,
+            };
+            config.metadatas.likes.list = { ...config.metadatas.likes.list, label: 'Likes' };
+            const list: string[] = config.layouts?.list ?? [];
+            const layouts = list.includes('likes') ? config.layouts : { ...config.layouts, list: [...list, 'likes'] };
+
+            await contentTypes.updateConfiguration(contentType, { metadatas: config.metadatas, layouts });
+            strapi.log.info(`Campo likes configurado como solo lectura en ${uid}`);
+        } catch (err: any) {
+            strapi.log.error(`No se pudo configurar el campo likes en el panel (${uid}): ${err.message}`);
+        }
+    }
+};
+
 export default {
     register({ strapi }: { strapi: Core.Strapi }) {
+        protectLikesField(strapi);
+
         const keyPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
         if (!keyPath || !fs.existsSync(keyPath)) {
             strapi.log.warn('Llave de firebase no encontrada');
@@ -84,12 +168,9 @@ export default {
         });
     },
 
-    /**
-     * An asynchronous bootstrap function that runs before
-     * your application gets started.
-     *
-     * This gives you an opportunity to set up your data model,
-     * run jobs, or perform some special logic.
-     */
-    bootstrap(/* { strapi }: { strapi: Core.Strapi } */) { },
+    async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+        await ensureLikeIndex(strapi);
+        await grantPublicPermissions(strapi, LIKE_PUBLIC_ACTIONS);
+        await setupLikesField(strapi);
+    },
 };

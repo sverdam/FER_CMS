@@ -57,6 +57,11 @@
       "relation": "manyToOne",
       "target": "api::category.category",
       "inversedBy": "posts"
+    },
+    "likes": {
+      "type": "integer",
+      "default": 0,
+      "min": 0
     }
   }
 }
