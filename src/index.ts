@@ -6,7 +6,6 @@ import { postTopics, type KnownSlugs } from './notifications/topics';
 
 const POST_TITLE = 'Nueva publicación';
 
-// Slugs of every published audience and level, for posts that leave them empty.
 const knownSlugs = async (strapi: Core.Strapi): Promise<KnownSlugs> => {
     const [audiences, levels] = await Promise.all([
         strapi.documents('api::audience.audience').findMany({ status: 'published', fields: ['slug'] }),
@@ -42,9 +41,11 @@ const notifyPost = async (strapi: Core.Strapi, post: any) => {
             populate: ['category', 'audiences', 'levels'],
         });
 
-        // 'posts' is the old topic Android still listens to. Remove it once
-        // Android subscribes to the per-category topics.
-        const topics = ['posts', ...postTopics(full ?? {}, await knownSlugs(strapi))];
+        const topics = postTopics(full ?? {}, await knownSlugs(strapi));
+        if (topics.length === 0) {
+            strapi.log.warn(`Post "${post.title}" sin categoria: no se envia notificacion`);
+            return;
+        }
         const response = await getMessaging().sendEach(topics.map((topic) => postMessage(topic, post)));
 
         response.responses.forEach((r, i) => {
