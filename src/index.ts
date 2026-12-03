@@ -24,6 +24,13 @@ export default {
                     try {
                         await getMessaging().send({
                             topic: 'posts',
+                            notification: {
+                                title: 'Nueva publicaci?n',
+                                body: post.title ?? '',
+                            },
+                            apns: {
+                                payload: { aps: { sound: 'default' } },
+                            },
                             data: {
                                 title: 'Nueva publicación',
                                 body: post.title ?? '',
