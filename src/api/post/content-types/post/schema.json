@@ -51,6 +51,12 @@
       "target": "api::level.level",
       "required": true,
       "inversedBy": "posts"
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category",
+      "inversedBy": "posts"
     }
   }
 }
